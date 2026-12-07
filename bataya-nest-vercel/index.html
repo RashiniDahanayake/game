@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bataya's Nest</title>
+<meta name="theme-color" content="#7fd3ff">
+<meta name="description" content="A free nature-sorting game for Grade 1-2 children: help Bataya the tailorbird build her nest.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a bright picture-book cartoon for 5–8 year olds; round, bouncy, friendly, almost no reading
+   IDEA: a sunny Sri Lankan garden where a cute tailorbird races a rain cloud to sew her leaf nest
+   PICTURE: the whole first screen is the garden game; chunky HUD floats on the sky
+   COLOUR and TYPE: sky blue, grass green hills, sunshine yellow, tailorbird orange; Fredoka rounded
+   LAYOUT: full-height game, HUD inside the sky, teacher notes folded below */
+:root{color-scheme:light dark;--sky1:light-dark(#7fd3ff,#1b2550);--sky2:light-dark(#d4f3ff,#3a4a86);--hill1:light-dark(#8fdc5e,#2f6b3a);--hill2:light-dark(#5cc24a,#24552d);--hill3:light-dark(#3fa53e,#1b4224);--ink:#26331f;--card:#ffffff;--sun:#ffd23f;--org:#ff7a2f;--pink:#ff6b9a;--grn:#34b24a;--red:#ef4b4b;--shadow:0 6px 0 rgba(0,0,0,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--hill3);color:var(--ink);font:18px/1.45 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.cloud,.bob,.flap,.flt,.conf,.pop,.shake{animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.field{position:relative;height:max(500px,min(100svh,760px));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--sky1),var(--sky2) 70%)}
+.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cloud{position:absolute;pointer-events:none;animation:drift linear infinite}
+.cloud svg{display:block;width:100%}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.flt{animation:flt 3s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-10px) rotate(6deg)}}
+.it{position:absolute;left:0;top:0;width:clamp(64px,9vw,84px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(36px,5.2vw,48px);line-height:1;background:radial-gradient(circle at 35% 30%,#fff 0 40%,rgba(255,255,255,.75) 75%);border:3px solid rgba(255,255,255,.95);box-shadow:0 6px 14px rgba(0,40,80,.22);will-change:transform;cursor:pointer;z-index:2}
+#bird{position:absolute;left:0;top:0;width:clamp(130px,19vw,180px);will-change:transform;pointer-events:none;z-index:3}
+#bird svg{width:100%;height:auto;display:block;overflow:visible}
+#bird .face{transition:transform .15s;transform-origin:center}
+#bird.left .face{transform:scaleX(-1)}
+.flap{transform-origin:70px 95px;animation:flap .35s ease-in-out infinite}
+@keyframes flap{50%{transform:rotate(-22deg)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{translate:-10px 0}60%{translate:10px 0}}
+.bub{position:absolute;left:0;top:0;z-index:4;background:#fff;color:var(--ink);border-radius:20px;padding:6px 14px;font-weight:700;font-size:19px;white-space:nowrap;box-shadow:var(--shadow);pointer-events:none;opacity:0;transition:opacity .2s}
+.bub::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-8px;border:8px solid transparent;border-top:12px solid #fff}
+.bub.on{opacity:1}
+.fx{position:absolute;z-index:4;font-weight:700;font-size:30px;pointer-events:none;animation:up .9s forwards;-webkit-text-stroke:2px #fff;paint-order:stroke}
+@keyframes up{to{transform:translateY(-70px) scale(1.3);opacity:0}}
+.fly{position:absolute;z-index:4;font-size:44px;pointer-events:none;transition:transform .6s cubic-bezier(.5,-.4,.6,1),opacity .6s}
+.bin{position:absolute;left:14px;bottom:14px;width:clamp(70px,9vw,92px);z-index:2;pointer-events:none}
+.bin.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.25)}}
+.drop{position:absolute;top:-20px;width:4px;height:20px;background:#6fb3ff;border-radius:3px;z-index:4;animation:fall .6s linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+</style>
+<main class="field" id="field" aria-label="Game garden">
+  <svg class="bg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g transform="translate(1080 270)"><circle r="70" fill="#ffe680" opacity=".5"/><circle r="52" fill="var(--sun)"/>
+      <circle cx="-17" cy="-6" r="5" fill="#6b4a12"/><circle cx="17" cy="-6" r="5" fill="#6b4a12"/>
+      <path d="M-18 12 q18 18 36 0" stroke="#6b4a12" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="-30" cy="10" r="8" fill="#ff9a6b" opacity=".6"/><circle cx="30" cy="10" r="8" fill="#ff9a6b" opacity=".6"/></g>
+    <path d="M0 560 Q200 470 420 540 T860 520 T1200 500 V760 H0Z" fill="var(--hill1)"/>
+    <path d="M0 620 Q300 560 600 610 T1200 590 V760 H0Z" fill="var(--hill2)"/>
+    <path d="M0 680 Q400 650 800 680 T1200 670 V760 H0Z" fill="var(--hill3)"/>
+    <g id="fl"><path d="M0 0 v-26" stroke="#2a8a33" stroke-width="4"/><g transform="translate(0 -30)"><circle r="9" fill="#fff" cx="0" cy="-10"/><circle r="9" fill="#fff" cx="10" cy="0"/><circle r="9" fill="#fff" cx="0" cy="10"/><circle r="9" fill="#fff" cx="-10" cy="0"/><circle r="7" fill="var(--sun)"/></g></g>
+    <use href="#fl" x="180" y="700"/><use href="#fl" x="420" y="720"/><use href="#fl" x="700" y="705"/><use href="#fl" x="960" y="722"/><use href="#fl" x="1120" y="700"/>
+    <g fill="var(--pink)"><circle cx="300" cy="712" r="9"/><circle cx="560" cy="730" r="9"/><circle cx="860" cy="716" r="9"/></g>
+    <path d="M-20 70 Q500 10 1220 90" stroke="#8a5a32" stroke-width="26" fill="none" stroke-linecap="round"/>
+    <path d="M-20 70 Q500 10 1220 90" stroke="#a8743f" stroke-width="10" fill="none" stroke-linecap="round" transform="translate(0 -6)"/>
+    <g fill="#3fa53e"><ellipse cx="90" cy="70" rx="70" ry="24" transform="rotate(-12 90 70)"/><ellipse cx="360" cy="40" rx="80" ry="24" transform="rotate(10 360 40)"/><ellipse cx="640" cy="40" rx="72" ry="22" transform="rotate(-8 640 40)"/><ellipse cx="900" cy="62" rx="78" ry="24" transform="rotate(12 900 62)"/></g>
+    <g fill="#6fcf4f"><ellipse cx="220" cy="58" rx="56" ry="18" transform="rotate(14 220 58)"/><ellipse cx="500" cy="30" rx="60" ry="18"/><ellipse cx="770" cy="50" rx="58" ry="18" transform="rotate(-14 770 50)"/><ellipse cx="1150" cy="92" rx="56" ry="18"/></g>
+    <g class="flt" style="transform-box:fill-box"><g transform="translate(140 300)"><ellipse rx="14" ry="10" cx="-10" fill="var(--pink)"/><ellipse rx="14" ry="10" cx="10" fill="var(--pink)"/><rect x="-2" y="-10" width="4" height="20" rx="2" fill="#5a3a7a"/></g></g>
+  </svg>
+  <div class="cloud" style="top:16%;width:150px;animation-duration:70s;animation-delay:-20s"><svg viewBox="0 0 150 70"><path d="M20 60 a22 22 0 0 1 8-42 a30 30 0 0 1 56-6 a24 24 0 0 1 44 20 a18 18 0 0 1 2 28z" fill="#fff" opacity=".95"/></svg></div>
+  <div class="cloud" style="top:30%;width:110px;animation-duration:90s;animation-delay:-60s"><svg viewBox="0 0 150 70"><path d="M20 60 a22 22 0 0 1 8-42 a30 30 0 0 1 56-6 a24 24 0 0 1 44 20 a18 18 0 0 1 2 28z" fill="#fff" opacity=".85"/></svg></div>
+
+<style>
+.hud{position:absolute;left:0;right:0;top:92px;z-index:6;padding:0 max(2.5vw,10px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.chip{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:6px 12px;display:flex;align-items:center;gap:8px;font-weight:700}
+.nestc svg{width:46px;height:50px;flex:none}
+.slots{display:grid;grid-template-columns:repeat(6,22px);gap:2px 3px;font-size:19px;line-height:22px}
+.slots span{opacity:.22;filter:grayscale(1);transition:.3s;text-align:center}
+.slots span.on{opacity:1;filter:none;animation:pop .4s}
+.timer{position:relative;height:50px;background:var(--card);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.timer .fill{position:absolute;inset:6px auto 6px 6px;border-radius:20px;width:0;background:linear-gradient(90deg,#b9d7f2,#7fa8d6)}
+.timer .end{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:28px}
+.timer .rc{position:absolute;top:50%;left:6%;translate:-50% -50%;font-size:32px}
+.timer .lbl{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:16px;color:#3a5a80}
+.right{display:flex;gap:8px;align-items:center}
+.binc{font-size:20px}
+.binc b{font-size:24px;color:var(--org)}
+.ib{width:50px;height:50px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--shadow);font-size:22px;display:grid;place-items:center}
+.ib:active{translate:0 4px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@media(max-width:640px){.hud{top:78px;grid-template-columns:auto auto;justify-content:space-between}.timer{grid-column:1/-1;order:3;height:42px}.slots{grid-template-columns:repeat(6,18px);font-size:16px;line-height:19px}}
+</style>
+  <div class="hud" id="hud">
+    <div class="chip nestc" aria-label="Nest progress">
+      <svg viewBox="330 30 230 320" aria-hidden="true">
+        <path d="M420 40 C330 120 340 280 440 340 C470 250 470 130 420 40Z" fill="#5cc24a" stroke="#2a8a33" stroke-width="10"/>
+        <path d="M470 40 C560 120 550 280 450 340 C420 250 420 130 470 40Z" fill="#7ad65e" stroke="#2a8a33" stroke-width="10"/>
+        <ellipse cx="445" cy="250" rx="46" ry="34" fill="#d9b06a"/><ellipse cx="432" cy="244" rx="14" ry="18" fill="#fff"/><ellipse cx="460" cy="246" rx="14" ry="18" fill="#fff"/>
+      </svg>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div class="timer" aria-label="Rain cloud timer"><div class="fill" id="rfill"></div><span class="end">☀️</span><span class="rc" id="rc">🌧️</span><span class="lbl" id="rlbl"></span></div>
+    <div class="right">
+      <div class="chip binc" aria-label="Rubbish in the bin">🗑️ <b id="bins">0</b></div>
+      <button class="ib" id="snd" aria-label="Sound on or off">🔊</button>
+      <button class="ib" id="pause" aria-label="Pause">⏸️</button>
+    </div>
+  </div>
+
+  <svg class="bin" id="binImg" viewBox="0 0 100 110" aria-hidden="true">
+    <rect x="18" y="30" width="64" height="74" rx="10" fill="#2fa0d8"/><rect x="10" y="18" width="80" height="16" rx="8" fill="#1f84b8"/><rect x="38" y="8" width="24" height="12" rx="5" fill="#1f84b8"/>
+    <path d="M36 46 v44 M50 46 v44 M64 46 v44" stroke="#8fd3f5" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="40" cy="62" r="4" fill="#163a52"/><circle cx="60" cy="62" r="4" fill="#163a52"/><path d="M40 74 q10 8 20 0" stroke="#163a52" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <div id="bird" aria-hidden="true"><svg viewBox="0 0 210 170"><g class="face" id="bface">
+    <path d="M46 98 L8 40 L28 34 L64 84Z" fill="#5f9a42"/><path d="M40 96 L16 52 L30 50Z" fill="#4c8236"/>
+    <ellipse cx="98" cy="104" rx="60" ry="44" fill="#8cc865"/>
+    <ellipse cx="108" cy="120" rx="44" ry="27" fill="#fff4d6"/>
+    <path class="flap" d="M64 96 q40 -30 78 2 q-38 18 -78 -2z" fill="#6aac4b"/>
+    <circle cx="150" cy="64" r="38" fill="#8cc865"/>
+    <path d="M122 40 q28 -26 58 -2 q-6 14 -24 16 q-20 -4 -34 -14z" fill="var(--org)"/>
+    <circle cx="162" cy="60" r="13" fill="#fff"/><circle cx="165" cy="61" r="8" fill="#1b1b1b"/><circle cx="168" cy="57" r="3" fill="#fff"/>
+    <ellipse cx="156" cy="84" rx="9" ry="6" fill="#ff8fa0" opacity=".75"/>
+    <path d="M184 68 L210 73 L184 82Z" fill="#5a4632"/>
+    <path d="M86 146 l-6 20 M110 146 l4 20" stroke="#e09a62" stroke-width="5" stroke-linecap="round"/>
+  </g></svg></div>
+  <div class="bub" id="bub"></div>
+
+<style>
+.ov{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(30,80,120,.28);backdrop-filter:blur(2px)}
+.box{position:relative;background:#fff;border-radius:34px;padding:22px clamp(16px,4vw,32px) 26px;max-width:600px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.18);max-height:100%;overflow:auto;border:6px solid #ffe27a}
+.title{font-size:clamp(38px,7vw,58px);line-height:1;font-weight:700;color:var(--org);-webkit-text-stroke:2px #fff;text-shadow:0 5px 0 #ffd23f;text-wrap:balance}
+.sub{font-size:20px;font-weight:600;margin:10px 0 4px}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.how div{border-radius:22px;padding:12px 6px;font-weight:600;font-size:16px;line-height:1.2}
+.how div:nth-child(1){background:#e3f6ff}.how div:nth-child(2){background:#e6f9dc}.how div:nth-child(3){background:#fff0e3}
+.how b{display:block;font-size:38px;line-height:1.25}
+.lvl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:4px 0 16px}
+.lvl button{border:4px solid #e3e9de;background:#fff;border-radius:20px;min-height:54px;padding:4px 16px;font-weight:700;font-size:18px}
+.lvl button[aria-pressed=true]{border-color:var(--grn);background:#e6f9dc}
+.go{border:0;border-radius:30px;min-height:74px;width:min(100%,340px);background:linear-gradient(#4fd162,#2fae45);color:#fff;font-size:30px;font-weight:700;box-shadow:0 8px 0 #1f8a33;letter-spacing:.5px}
+.go:active{translate:0 6px;box-shadow:0 2px 0 #1f8a33}
+.stars3{font-size:52px;letter-spacing:8px;margin:6px 0}
+.stars3 .off{filter:grayscale(1);opacity:.3}
+.got{font-size:32px;line-height:1.35;margin:6px 0 12px}
+.conf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;z-index:9;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:540px){.how{grid-template-columns:1fr}.how div{display:flex;align-items:center;gap:12px;text-align:start;padding:8px 14px}.how b{font-size:32px}}
+</style>
+  <div class="ov" id="ov">
+    <div class="box" id="box">
+      <svg class="bob" viewBox="0 0 210 170" width="130" aria-hidden="true"><use href="#bface"/></svg>
+      <h1 class="title">Bataya's Nest</h1>
+      <p class="sub">The rain is coming! Help Bataya the tailorbird build her nest.</p>
+      <div class="how">
+        <div><b>👆</b>Move your finger to fly</div>
+        <div><b>🍃🪶</b>Catch things from nature</div>
+        <div><b>🛍️👉🗑️</b>Tap rubbish into the bin</div>
+      </div>
+      <div class="lvl" role="group" aria-label="Choose speed">
+        <button data-l="0" aria-pressed="true">🐣 Easy</button><button data-l="1" aria-pressed="false">🐦 Medium</button><button data-l="2" aria-pressed="false">🦅 Fast</button>
+      </div>
+      <button class="go" id="go">▶ Play!</button>
+    </div>
+  </div>
+</main>
+
+<style>
+.notes{background:light-dark(#2f8a3a,#14301b);color:#f5fbef;padding:22px max(4vw,14px) 40px}
+.notes details{max-width:760px;margin:0 auto}
+.notes summary{font-size:20px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.notes h2{font-size:20px;margin:14px 0 4px}
+.notes ul{margin:0;padding-inline-start:20px}
+</style>
+<section class="notes">
+  <details>
+    <summary>For teachers: how to use this game</summary>
+    <h2>Grade and subject</h2>
+    <p>Grade 1–2, Environment Related Activities: natural and man-made things, animals and their homes, and keeping our surroundings clean.</p>
+    <h2>Learning outcomes</h2>
+    <ul>
+      <li>Sorts objects into natural and man-made groups.</li>
+      <li>Names materials a bird uses to build its nest.</li>
+      <li>Explains why rubbish should go in the bin and how plastic harms birds.</li>
+    </ul>
+    <h2>How to run it</h2>
+    <ul>
+      <li>Before: show a real leaf, a feather and a plastic bag. Ask "Which came from nature?"</li>
+      <li>Play: children play in pairs on a tablet or take turns on the class screen. Start on Easy and move up when they are ready. Use ⏸️ to stop and talk about an item.</li>
+      <li>After: look at the end screen together. Each child names one thing Bataya caught and one thing that went in the bin. Then do a real litter pick in the school garden.</li>
+    </ul>
+    <h2>Stars</h2>
+    <ul><li>⭐ Nest finished before the rain.</li><li>⭐ Put 5 or more pieces of rubbish in the bin.</li><li>⭐ Bataya never caught rubbish.</li></ul>
+    <h2>Did you know?</h2>
+    <p>The tailorbird pokes holes in big leaves with its beak and "sews" them together with plant fibres or spider silk to make a cup, then lines it with soft grass and plant fluff.</p>
+  </details>
+</section>
+
+<script>
+{
+const GOOD=[["🍃","Leaf"],["🌿","Plant fibre"],["🪶","Feather"],["🕸️","Spider silk"],["🌾","Dry grass"],["☁️","Cotton fluff"],["🌸","Petal"],["🍂","Dry leaf"]];
+const BAD=[["🛍️","Plastic bag","Plastic bags can trap baby birds!"],["🥤","Plastic cup","Plastic is not for my babies!"],["🥫","Tin can","A tin can is hard and sharp!"],["🎈","Balloon","Birds can choke on balloons!"],["🧃","Juice box","That is rubbish!"],["🍬","Sweet wrapper","Wrappers go in the bin!"],["🧸","Toy","A toy is made in a factory!"]];
+const LV=[{t:100,fall:7,gap:1250},{t:80,fall:5.2,gap:1000},{t:65,fall:4,gap:800}];
+const GOAL=12,$=id=>document.getElementById(id),F=$("field"),B=$("bird"),BUB=$("bub");
+let W=0,H=0,bw=0,bh=0,bx=0,tx=0,items=[],last=0,spawnT=0,left=0,run=false,paused=false,lv=0,prog=0,bins=0,oops=0,got=[],ac=null,bubT=0,fxEls=[],sound=true,topY=150;
+
+$("slots").innerHTML=Array.from({length:GOAL},()=>"<span>🍃</span>").join("");
+function size(){const r=F.getBoundingClientRect();W=r.width;H=r.height;bw=B.offsetWidth;bh=bw*170/210;const h=$("hud").getBoundingClientRect();topY=h.bottom-r.top}
+const ro=new ResizeObserver(size);ro.observe(F);
+
+function tone(kind){
+  if(!sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const seq={good:[784,1047],bin:[523,659,784],bad:[330,247],win:[523,659,784,1047,1319]}[kind];
+    seq.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=kind==="bad"?"sine":"triangle";o.frequency.value=f;
+      const t=ac.currentTime+k*.1;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.24);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.26)});
+  }catch(e){}
+}
+function speak(t){if(!sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1.35;speechSynthesis.speak(u)}catch(e){}}
+function say(t,ms=1400){BUB.textContent=t;BUB.classList.add("on");bubT=performance.now()+ms}
+function fx(x,y,t,c){const e=document.createElement("div");e.className="fx";e.textContent=t;e.style.color=c;e.style.left=x+"px";e.style.top=y+"px";F.appendChild(e);setTimeout(()=>e.remove(),900)}
+function nest(){const s=$("slots").children;for(let k=0;k<GOAL;k++)s[k].classList.toggle("on",k<prog)}
+function pop(el){el.classList.remove("pop");void el.getBoundingClientRect();el.classList.add("pop")}
+
+function spawn(){
+  const bad=Math.random()<.4,d=bad?BAD[Math.floor(Math.random()*BAD.length)]:GOOD[Math.floor(Math.random()*GOOD.length)];
+  const e=document.createElement("div");e.className="it";e.textContent=d[0];e.setAttribute("aria-label",d[1]);
+  const sz=Math.min(84,Math.max(64,W*.09));
+  const it={e,bad,d,sz,x:sz/2+10+Math.random()*(W-sz-20),y:topY-sz,ph:Math.random()*6,v:H/(LV[lv].fall*1000)*(.85+Math.random()*.3)};
+  if(bad)e.addEventListener("pointerdown",ev=>{ev.stopPropagation();if(run&&!paused)binIt(it)});
+  F.appendChild(e);items.push(it);
+}
+function binIt(it){
+  if(it.gone)return;it.gone=true;bins++;$("bins").textContent=bins;tone("bin");fx(it.cx-20,it.y,"+1","#ff7a2f");
+  const f=document.createElement("div");f.className="fly";f.textContent=it.d[0];f.style.left=(it.cx-22)+"px";f.style.top=it.y+"px";F.appendChild(f);
+  it.e.remove();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${40-it.cx}px,${H-90-it.y}px) scale(.3)`;f.style.opacity="0"}));
+  setTimeout(()=>{f.remove();pop($("binImg"))},620);
+  if(bins%3===1)say("Thank you for cleaning! 💚");
+}
+function move(ev){if(!run||paused)return;const r=F.getBoundingClientRect();tx=Math.max(bw/2,Math.min(W-bw/2,ev.clientX-r.left))}
+F.addEventListener("pointerdown",move);F.addEventListener("pointermove",move);
+addEventListener("keydown",e=>{if(!run||paused)return;if(e.key==="ArrowLeft")tx=Math.max(bw/2,bx-70);if(e.key==="ArrowRight")tx=Math.min(W-bw/2,bx+70)});
+
+function loop(t){
+  if(!run)return;
+  const dt=Math.min(50,t-last);last=t;
+  if(paused){requestAnimationFrame(loop);return}
+  left-=dt/1000;
+  const by=H-bh-34;
+  const prev=bx;bx+=(tx-bx)*Math.min(1,dt/80);
+  if(Math.abs(bx-prev)>.6)B.classList.toggle("left",bx<prev);
+  B.style.transform=`translate(${bx-bw/2}px,${by}px)`;
+  if(performance.now()>bubT)BUB.classList.remove("on");
+  BUB.style.transform=`translate(${Math.max(4,Math.min(W-BUB.offsetWidth-4,bx-BUB.offsetWidth/2))}px,${by-50}px)`;
+  spawnT-=dt;if(spawnT<=0){spawn();spawnT=LV[lv].gap*(.75+Math.random()*.5)}
+  for(const it of items){
+    if(it.gone)continue;
+    it.y+=it.v*dt;it.ph+=dt/550;it.cx=it.x+Math.sin(it.ph)*20;
+    it.e.style.transform=`translate(${it.cx-it.sz/2}px,${it.y}px) rotate(${Math.sin(it.ph)*10}deg)`;
+    const iy=it.y+it.sz/2;
+    if(iy>by+bh*.1&&iy<by+bh*.75&&Math.abs(it.cx-bx)<bw*.5){
+      it.gone=true;it.e.remove();
+      if(it.bad){oops++;prog=Math.max(0,prog-1);nest();tone("bad");say("Yuck! "+it.d[2],1900);fx(bx-10,by,"−1","#ef4b4b");B.classList.remove("shake");void B.offsetWidth;B.classList.add("shake")}
+      else{prog++;got.push(it.d[0]);nest();tone("good");fx(bx-10,by-10,"+1","#34b24a");say(it.d[0]+" "+it.d[1]+"!",900);if(got.length%3===1)speak(it.d[1])}
+      if(prog>=GOAL)return end(true);
+    }else if(it.y>H){it.gone=true;it.e.remove()}
+  }
+  items=items.filter(i=>!i.gone);
+  const p=Math.min(1,1-left/LV[lv].t);$("rfill").style.width=`calc(${p*100}% - ${p*12}px)`;$("rc").style.left=(6+p*82)+"%";
+  $("rlbl").textContent=left<=12?"Hurry! 🌧️":"";
+  if(left<=0)return end(false);
+  requestAnimationFrame(loop);
+}
+function burst(kind){
+  const cols=["#ff7a2f","#ffd23f","#34b24a","#ff6b9a","#2fa0d8","#a66bff"];
+  for(let k=0;k<(kind==="rain"?50:60);k++){const d=document.createElement("div");
+    if(kind==="rain"){d.className="drop";d.style.animationDelay=Math.random()*.6+"s"}
+    else{d.className="conf";d.style.background=cols[k%6];d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=Math.random()*.8+"s"}
+    d.style.left=Math.random()*100+"%";F.appendChild(d);fxEls.push(d)}
+}
+function end(win){
+  run=false;items.forEach(i=>i.e.remove());items=[];BUB.classList.remove("on");
+  const stars=win?1+(bins>=5)+(oops===0):0;
+  if(win){tone("win");speak("Hooray! The eggs hatched!");burst("conf")}else{burst("rain");speak("Oh no, the rain came!")}
+  $("box").innerHTML=win?`
+    <svg class="bob" viewBox="360 150 170 140" width="190" aria-hidden="true"><path d="M372 232 q73 60 146 0 q-12 56 -73 58 q-61 -2 -73 -58z" fill="#3fa53e"/><path d="M372 232 q73 30 146 0" stroke="#2a8a33" stroke-width="5" fill="none"/>
+      <circle cx="420" cy="212" r="26" fill="#ffd23f"/><path d="M398 210 l-18 6 l18 6z" fill="#ff7a2f"/><circle cx="414" cy="204" r="5" fill="#222"/><circle cx="428" cy="218" r="5" fill="#ff8fa0"/>
+      <circle cx="472" cy="212" r="26" fill="#ffd23f"/><path d="M494 210 l18 6 l-18 6z" fill="#ff7a2f"/><circle cx="478" cy="204" r="5" fill="#222"/><circle cx="464" cy="218" r="5" fill="#ff8fa0"/></svg>
+    <h1 class="title">The eggs hatched!</h1>
+    <div class="stars3" aria-label="${stars} stars">${[0,1,2].map(k=>`<span class="${k<stars?"":"off"}">⭐</span>`).join("")}</div>
+    <p class="sub">Bataya used:</p><div class="got">${got.join(" ")}</div>
+    <p class="sub" style="margin-bottom:16px">You put <b style="color:#ff7a2f">${bins}</b> pieces of rubbish in the bin 🗑️</p>
+    <button class="go" id="go">▶ Play again</button>`:`
+    <div style="font-size:70px;line-height:1">🌧️</div>
+    <h1 class="title" style="color:#2f7fd0;text-shadow:0 5px 0 #bfe3ff">The rain came!</h1>
+    <p class="sub">Bataya's nest has <b>${prog}</b> of ${GOAL} pieces. Let's be a little quicker!</p>
+    <div class="how" style="grid-template-columns:1fr 1fr"><div><b>🍃</b>Catch nature things</div><div><b>🗑️</b>Tap rubbish away</div></div>
+    <button class="go" id="go">▶ Try again</button>`;
+  $("ov").style.display="grid";$("go").addEventListener("click",start);
+}
+function start(){
+  size();fxEls.forEach(d=>d.remove());fxEls=[];
+  prog=0;bins=0;oops=0;got=[];$("bins").textContent=0;nest();paused=false;$("pause").textContent="⏸️";
+  left=LV[lv].t;bx=tx=W/2;spawnT=500;$("ov").style.display="none";
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  say("Help me catch nest things! 🍃",2200);
+  run=true;last=performance.now();requestAnimationFrame(loop);
+}
+$("pause").addEventListener("click",()=>{if(!run)return;paused=!paused;$("pause").textContent=paused?"▶️":"⏸️";$("pause").setAttribute("aria-label",paused?"Play":"Pause");if(paused)say("Resting… tap ▶️ to play",99999);else BUB.classList.remove("on")});
+$("snd").addEventListener("click",()=>{sound=!sound;$("snd").textContent=sound?"🔊":"🔇";if(!sound)try{speechSynthesis.cancel()}catch(e){}});
+document.querySelectorAll(".lvl button").forEach(b=>b.addEventListener("click",()=>{lv=+b.dataset.l;document.querySelectorAll(".lvl button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+$("go").addEventListener("click",start);
+size();bx=W/2;B.style.transform=`translate(${bx-bw/2}px,${H-bh-34}px)`;
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}</script>
+</body>
+</html>

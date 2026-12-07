@@ -1,0 +1,16 @@
+{
+  "name": "Bataya's Nest",
+  "short_name": "Bataya",
+  "description": "Help Bataya the tailorbird build her nest before the rain comes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#7fd3ff",
+  "theme_color": "#7fd3ff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
