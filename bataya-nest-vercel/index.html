@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bataya's Nest</title>
 <meta name="theme-color" content="#7fd3ff">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Bataya">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="A free nature-sorting game for Grade 1-2 children: help Bataya the tailorbird build her nest.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png">
@@ -19,20 +22,93 @@
    PICTURE: the whole first screen is the garden game; chunky HUD floats on the sky
    COLOUR and TYPE: sky blue, grass green hills, sunshine yellow, tailorbird orange; Fredoka rounded
    LAYOUT: full-height game, HUD inside the sky, teacher notes folded below */
-:root{color-scheme:light dark;--sky1:light-dark(#7fd3ff,#1b2550);--sky2:light-dark(#d4f3ff,#3a4a86);--hill1:light-dark(#8fdc5e,#2f6b3a);--hill2:light-dark(#5cc24a,#24552d);--hill3:light-dark(#3fa53e,#1b4224);--ink:#26331f;--card:#ffffff;--sun:#ffd23f;--org:#ff7a2f;--pink:#ff6b9a;--grn:#34b24a;--red:#ef4b4b;--shadow:0 6px 0 rgba(0,0,0,.18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Colours use plain values + media queries (not light-dark()) so older iPhones (iOS < 17.5) still get the sky and hills */
+:root{color-scheme:light dark;--sky1:#7fd3ff;--sky2:#d4f3ff;--hill1:#8fdc5e;--hill2:#5cc24a;--hill3:#3fa53e;--notes:#2f8a3a;--ink:#26331f;--card:#ffffff;--sun:#ffd23f;--org:#ff7a2f;--pink:#ff6b9a;--grn:#34b24a;--red:#ef4b4b;--shadow:0 6px 0 rgba(0,0,0,.18);
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sky1:#1b2550;--sky2:#3a4a86;--hill1:#2f6b3a;--hill2:#24552d;--hill3:#1b4224;--notes:#14301b}}
+:root[data-theme=dark]{color-scheme:dark;--sky1:#1b2550;--sky2:#3a4a86;--hill1:#2f6b3a;--hill2:#24552d;--hill3:#1b4224;--notes:#14301b}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--hill3);color:var(--ink);font:18px/1.45 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--hill3);color:var(--ink);font:18px/1.45 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,p{margin:0}
-button{font:inherit;cursor:pointer;color:inherit}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-appearance:none;appearance:none}
 button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.cloud,.bob,.flap,.flt,.conf,.pop,.shake{animation:none!important}}
+/* SVG icons (replace emoji so every phone shows the same pictures) */
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.16em;overflow:visible;flex:none}
+#sprite{position:absolute;width:0;height:0;overflow:hidden}
+.it .ic{width:1.15em;height:1.15em;vertical-align:0}
+.ib .ic{width:1.15em;height:1.15em;vertical-align:0}
+.ib{color:#2f7fd0}
+.binc .ic{width:1.3em;height:1.3em}
+.timer .ic{vertical-align:middle;display:block}
+.bub .ic{width:1.25em;height:1.25em;vertical-align:-.28em}
+.how b .ic{margin:0 1px}
+.lvl button,.tiltopt{align-items:center;justify-content:center;gap:6px}
+.lvl button{display:inline-flex}
+.lvl button .ic,.tiltopt .ic{width:1.5em;height:1.5em}
+.go .ic{width:.75em;height:.75em;vertical-align:-.06em;margin-right:4px}
+.stars3 .ic{width:1em;height:1em;margin:0 4px}
+.got .ic{margin:0 2px}
+.notes .starlist{list-style:none;padding-inline-start:0}.notes .starlist .ic{color:#ffd23f}
 </style>
 </head>
 <body>
+<svg id="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <g id="g-bird">
+   <path d="M15 36 3 25l3 17z" fill="#5f9a42" stroke="#3d6e2a" stroke-width="3" stroke-linejoin="round"/>
+   <ellipse cx="29" cy="39" rx="18" ry="13" fill="#8cc865" stroke="#4c8236" stroke-width="3"/>
+   <ellipse cx="32" cy="44" rx="11" ry="6" fill="#fff4d6"/>
+   <path d="M19 37q11-9 21 1q-11 6-21-1z" fill="#6aac4b"/>
+   <circle cx="45" cy="25" r="11" fill="#8cc865" stroke="#4c8236" stroke-width="3"/>
+   <path d="M36 19q9-8 18 0q-4 4-9 4q-5-1-9-4z" fill="#ff7a2f"/>
+   <circle cx="48" cy="25" r="2.6" fill="#1b1b1b"/>
+   <path d="M55 25l8 2.5-8 3.5z" fill="#5a4632"/>
+  </g>
+ </defs>
+ <!-- nature things -->
+ <symbol id="i-leaf" viewBox="0 0 64 64"><path d="M8 56C6 30 24 8 58 6c2 30-18 52-50 50z" fill="#5cc24a" stroke="#2a8a33" stroke-width="3.5" stroke-linejoin="round"/><path d="M10 54C24 38 36 26 50 14" fill="none" stroke="#2a8a33" stroke-width="3.5" stroke-linecap="round"/><path d="M22 42l-2-11M30 34l-1-10M38 26l-1-8M24 40l11 1M32 32l11 1" fill="none" stroke="#2a8a33" stroke-width="2.5" stroke-linecap="round"/><path d="M19 23c6-6 13-10 21-12" fill="none" stroke="#a6ec7e" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-dryleaf" viewBox="0 0 64 64"><g transform="translate(64 0) scale(-1 1)"><path d="M8 56C6 30 24 8 58 6c2 30-18 52-50 50z" fill="#ffa23f" stroke="#b5561a" stroke-width="3.5" stroke-linejoin="round"/><path d="M10 54C24 38 36 26 50 14" fill="none" stroke="#b5561a" stroke-width="3.5" stroke-linecap="round"/><path d="M22 42l-2-11M30 34l-1-10M38 26l-1-8M24 40l11 1M32 32l11 1" fill="none" stroke="#b5561a" stroke-width="2.5" stroke-linecap="round"/><path d="M19 23c6-6 13-10 21-12" fill="none" stroke="#ffd08a" stroke-width="3" stroke-linecap="round"/></g></symbol>
+ <symbol id="i-fibre" viewBox="0 0 64 64"><g fill="none" stroke-linecap="round"><path d="M21 60C15 44 29 30 17 5" stroke="#5a9a2e" stroke-width="4.5"/><path d="M32 60C36 42 26 26 34 4" stroke="#8cc865" stroke-width="4.5"/><path d="M43 60C49 44 37 30 47 5" stroke="#6aa83a" stroke-width="4.5"/><path d="M27 60C25 46 21 34 25 13" stroke="#b7dd7a" stroke-width="3"/></g><rect x="13" y="29" width="38" height="10" rx="5" fill="#d9b06a" stroke="#9a7238" stroke-width="3"/></symbol>
+ <symbol id="i-feather" viewBox="0 0 64 64"><path d="M55 5C33 7 16 22 13 45l5 2 1 6c7 1 14-1 19-5l-4-4 9 0c6-5 10-12 12-20l-7 1 6-6c1-4 1-9 1-14z" fill="#eaf3ff" stroke="#5f86c4" stroke-width="3" stroke-linejoin="round"/><path d="M6 60C20 44 36 26 52 9" fill="none" stroke="#5f86c4" stroke-width="3.5" stroke-linecap="round"/><path d="M24 30l8 2M30 23l8 1M20 38l8 3" fill="none" stroke="#a9c3ec" stroke-width="2.5" stroke-linecap="round"/></symbol>
+ <symbol id="i-silk" viewBox="0 0 64 64"><g fill="none" stroke="#7f8ea3" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M32 4V60M4 32H60M12 12 52 52M52 12 12 52"/><path d="M32 24 37.7 26.3 40 32 37.7 37.7 32 40 26.3 37.7 24 32 26.3 26.3z"/><path d="M32 16 43.3 20.7 48 32 43.3 43.3 32 48 20.7 43.3 16 32 20.7 20.7z"/><path d="M32 8 49 15 56 32 49 49 32 56 15 49 8 32 15 15z"/></g><circle cx="44" cy="19" r="3.4" fill="#8fd3f5" stroke="#3a8de0" stroke-width="1.6"/></symbol>
+ <symbol id="i-grass" viewBox="0 0 64 64"><g fill="none" stroke="#c98f22" stroke-width="3.5" stroke-linecap="round"><path d="M32 61V16"/><path d="M32 61C30 46 22 36 14 27"/><path d="M32 61C34 46 42 36 50 27"/></g><g fill="#f2c14e" stroke="#c98f22" stroke-width="2.2"><ellipse cx="32" cy="10" rx="4" ry="7"/><ellipse cx="27" cy="19" rx="3.5" ry="6.5" transform="rotate(-30 27 19)"/><ellipse cx="37" cy="19" rx="3.5" ry="6.5" transform="rotate(30 37 19)"/><ellipse cx="27" cy="29" rx="3.5" ry="6.5" transform="rotate(-30 27 29)"/><ellipse cx="37" cy="29" rx="3.5" ry="6.5" transform="rotate(30 37 29)"/><ellipse cx="12" cy="22" rx="3.5" ry="7" transform="rotate(-40 12 22)"/><ellipse cx="52" cy="22" rx="3.5" ry="7" transform="rotate(40 52 22)"/></g></symbol>
+ <symbol id="i-fluff" viewBox="0 0 64 64"><path d="M17 44 32 59 47 44q-15 7-30 0z" fill="#8a5a32" stroke="#5e3a1c" stroke-width="2.5" stroke-linejoin="round"/><g fill="#c9c0b0"><circle cx="20" cy="31" r="14"/><circle cx="44" cy="31" r="14"/><circle cx="32" cy="20" r="15"/><circle cx="32" cy="37" r="14"/></g><g fill="#fff"><circle cx="20" cy="31" r="11"/><circle cx="44" cy="31" r="11"/><circle cx="32" cy="20" r="12"/><circle cx="32" cy="37" r="11"/></g><circle cx="27" cy="16" r="3.5" fill="#eef4ff"/></symbol>
+ <symbol id="i-petal" viewBox="0 0 64 64"><g fill="#ff8fb8" stroke="#e0558a" stroke-width="2.6"><circle cx="32" cy="18" r="12"/><circle cx="45.3" cy="27.7" r="12"/><circle cx="40.2" cy="43.3" r="12"/><circle cx="23.8" cy="43.3" r="12"/><circle cx="18.7" cy="27.7" r="12"/></g><circle cx="32" cy="32" r="9" fill="#ffd23f" stroke="#e0a800" stroke-width="2.6"/></symbol>
+ <!-- rubbish -->
+ <symbol id="i-bag" viewBox="0 0 64 64"><path d="M22 24C22 6 42 6 42 24" fill="none" stroke="#4f86c6" stroke-width="3.5" stroke-linecap="round"/><path d="M11 21h42l-3 35a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#d6ecff" stroke="#4f86c6" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 32l5 7M39 37l5-6M27 49l7 3" fill="none" stroke="#8ab6e6" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-cup" viewBox="0 0 64 64"><path d="M34 16 45 2" stroke="#2fa0d8" stroke-width="5" stroke-linecap="round"/><path d="M14 18h36l-5 39a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3z" fill="#ff8fb0" stroke="#d14a78" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 34h28" stroke="#fff" stroke-width="4" opacity=".75"/><rect x="10" y="12" width="44" height="9" rx="4.5" fill="#fff" stroke="#d14a78" stroke-width="3.5"/></symbol>
+ <symbol id="i-can" viewBox="0 0 64 64"><rect x="15" y="12" width="34" height="46" rx="5" fill="#cfd6de" stroke="#6b7785" stroke-width="3.5"/><rect x="15" y="24" width="34" height="21" fill="#ef4b4b" stroke="#6b7785" stroke-width="3"/><circle cx="32" cy="34.5" r="5.5" fill="#fff"/><ellipse cx="32" cy="12" rx="17" ry="5" fill="#e6ebf0" stroke="#6b7785" stroke-width="3.5"/><path d="M21 52h4" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-balloon" viewBox="0 0 64 64"><path d="M32 48c-5 5 3 8-2 14" fill="none" stroke="#7d7d7d" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="32" cy="24" rx="17" ry="20" fill="#ff5a5a" stroke="#c22e2e" stroke-width="3.5"/><path d="M27.5 50h9L32 43z" fill="#c22e2e" stroke="#c22e2e" stroke-width="2" stroke-linejoin="round"/><ellipse cx="25" cy="16" rx="3.5" ry="7" fill="#fff" opacity=".6" transform="rotate(25 25 16)"/></symbol>
+ <symbol id="i-juice" viewBox="0 0 64 64"><path d="M40 14V4h9" fill="none" stroke="#ff6b9a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 19l5-7h24l5 7z" fill="#ffc36b" stroke="#c9771a" stroke-width="3" stroke-linejoin="round"/><rect x="15" y="19" width="34" height="40" rx="3" fill="#ffa23f" stroke="#c9771a" stroke-width="3.5"/><circle cx="32" cy="40" r="9" fill="#ff7a2f" stroke="#fff" stroke-width="3"/><path d="M32 31c2-4 5-5 8-4" fill="none" stroke="#34b24a" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-wrapper" viewBox="0 0 64 64"><g fill="#ffd23f" stroke="#c99a00" stroke-width="3" stroke-linejoin="round"><path d="M19 32 4 20v24z"/><path d="M45 32 60 20v24z"/></g><ellipse cx="32" cy="32" rx="16" ry="12.5" fill="#a66bff" stroke="#6b3bc4" stroke-width="3.5"/><path d="M25 23l5 18M35 22l5 18" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/></symbol>
+ <symbol id="i-toy" viewBox="0 0 64 64"><g fill="#c8894a" stroke="#8a5a2a" stroke-width="3"><circle cx="18" cy="14" r="7"/><circle cx="46" cy="14" r="7"/><ellipse cx="32" cy="47" rx="14" ry="12"/><circle cx="17" cy="45" r="5.5"/><circle cx="47" cy="45" r="5.5"/><circle cx="24" cy="58" r="5.5"/><circle cx="40" cy="58" r="5.5"/><circle cx="32" cy="25" r="14"/></g><g fill="#f0c090"><circle cx="18" cy="14" r="3"/><circle cx="46" cy="14" r="3"/><ellipse cx="32" cy="31" rx="7" ry="5"/><ellipse cx="32" cy="48" rx="7" ry="6"/></g><g fill="#3a2414"><circle cx="26" cy="22" r="2.3"/><circle cx="38" cy="22" r="2.3"/><circle cx="32" cy="29" r="2.6"/></g></symbol>
+ <!-- interface -->
+ <symbol id="i-sun" viewBox="0 0 64 64"><path d="M32 10V3M47.6 16.4l4.9-4.9M54 32h7M47.6 47.6l4.9 4.9M32 54v7M16.4 47.6l-4.9 4.9M10 32H3M16.4 16.4l-4.9-4.9" stroke="#ffb400" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="32" r="17" fill="#ffd23f" stroke="#f0a800" stroke-width="3"/><circle cx="26" cy="29" r="2.3" fill="#6b4a12"/><circle cx="38" cy="29" r="2.3" fill="#6b4a12"/><path d="M26 36q6 5 12 0" fill="none" stroke="#6b4a12" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-rain" viewBox="0 0 64 64"><path d="M22 46l-3 9M33 46l-3 9M44 46l-3 9" stroke="#3a8de0" stroke-width="4.5" stroke-linecap="round"/><path d="M17 41a10 10 0 0 1-1-20a15 15 0 0 1 28-5a12 12 0 0 1 4 25z" fill="#a9c4e6" stroke="#5a7fb0" stroke-width="3.5" stroke-linejoin="round"/><path d="M24 20a8 8 0 0 1 9-4" fill="none" stroke="#e3eefb" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-bin" viewBox="0 0 64 64"><rect x="26" y="5" width="12" height="8" rx="3" fill="#1f84b8"/><path d="M15 21h34l-3 35a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="#2fa0d8" stroke="#1f6f9a" stroke-width="3" stroke-linejoin="round"/><rect x="11" y="12" width="42" height="9" rx="4.5" fill="#1f84b8" stroke="#1f6f9a" stroke-width="2.5"/><path d="M26 29v23M32 29v23M38 29v23" stroke="#8fd3f5" stroke-width="3.5" stroke-linecap="round"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 64 64"><path d="M8 24h11l13-11v38L19 40H8z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M41 24a11 11 0 0 1 0 16M48 16a22 22 0 0 1 0 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 64 64"><path d="M8 24h11l13-11v38L19 40H8z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M42 24l15 16M57 24 42 40" stroke="#ef4b4b" stroke-width="5" stroke-linecap="round"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 64 64"><rect x="15" y="11" width="12" height="42" rx="4" fill="currentColor"/><rect x="37" y="11" width="12" height="42" rx="4" fill="currentColor"/></symbol>
+ <symbol id="i-play" viewBox="0 0 64 64"><path d="M20 12 52 32 20 52z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 64 64"><path d="M9 22q-6 10 0 20M55 22q6 10 0 20" fill="none" stroke="#ff7a2f" stroke-width="4" stroke-linecap="round"/><path d="M5 37l4 6 5-4M59 27l-4-6-5 4" fill="none" stroke="#ff7a2f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="5" width="26" height="54" rx="6" fill="#3a4a6a"/><rect x="22.5" y="11" width="19" height="38" rx="2" fill="#8fd3f5"/><circle cx="32" cy="54" r="2.2" fill="#fff"/><circle cx="32" cy="30" r="5" fill="#ffd23f"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 64 64"><path d="M22 12a12 12 0 0 1 18 0M17 7a19 19 0 0 1 28 0" fill="none" stroke="#2fa0d8" stroke-width="3" stroke-linecap="round"/><path d="M26 23a5 5 0 0 1 10 0v13l2-.6a5 5 0 0 1 6.5 2.6a5 5 0 0 1 7 3V52c0 6-5 10-12 10h-7c-5 0-8-2-11-6l-8-11a4.5 4.5 0 0 1 7-5.5l5.5 5z" fill="#ffd6b0" stroke="#b8774a" stroke-width="3" stroke-linejoin="round"/><path d="M36 37v7M44.5 39.5V45" stroke="#b8774a" stroke-width="2.5" stroke-linecap="round"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 64 64"><path d="M7 25h28V14l22 18-22 18V39H7z" fill="#ff7a2f" stroke="#d1581a" stroke-width="3" stroke-linejoin="round"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 64 64"><path d="M32 56C11 43 5 31 9 20a11.5 11.5 0 0 1 23-2a11.5 11.5 0 0 1 23 2c4 11-2 23-23 36z" fill="#34b24a" stroke="#1f8a33" stroke-width="3.5" stroke-linejoin="round"/><path d="M15 21a6 6 0 0 1 7-5" fill="none" stroke="#a6ec7e" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-star" viewBox="0 0 64 64"><path d="M32 5 39.3 22.9 58.6 24.3 43.9 36.9 48.5 55.7 32 45.5 15.5 55.7 20.1 36.9 5.4 24.3 24.7 22.9z" fill="#ffd23f" stroke="#e09a00" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 21l3-7" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-sad" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#ffd23f" stroke="#e0a800" stroke-width="3.5"/><circle cx="23" cy="27" r="3.2" fill="#6b4a12"/><circle cx="41" cy="27" r="3.2" fill="#6b4a12"/><path d="M22 46q10-9 20 0" fill="none" stroke="#6b4a12" stroke-width="3.5" stroke-linecap="round"/></symbol>
+ <symbol id="i-chick" viewBox="0 0 64 64"><circle cx="31" cy="31" r="17" fill="#ffe066" stroke="#e0a800" stroke-width="3"/><path d="M27 8q4-6 8 0" fill="none" stroke="#e0a800" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="27" r="2.6" fill="#1b1b1b"/><path d="M46 29l9 3-9 4z" fill="#ff7a2f" stroke="#d1581a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 39l6 5 6-6 6 6 6-6 6 6 6-6 6 5c0 11-9 18-21 18S10 51 10 39z" fill="#fff" stroke="#c9c0b0" stroke-width="3" stroke-linejoin="round"/></symbol>
+ <symbol id="i-bird" viewBox="0 0 64 64"><use href="#g-bird"/></symbol>
+ <symbol id="i-fast" viewBox="0 0 64 64"><path d="M3 22h11M1 32h9M4 42h10" stroke="#2fa0d8" stroke-width="4" stroke-linecap="round"/><g transform="translate(11 6) scale(.82)"><use href="#g-bird"/></g></symbol>
+</svg>
 
 <style>
-.field{position:relative;height:max(500px,min(100svh,760px));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--sky1),var(--sky2) 70%)}
+.field{position:relative;height:max(320px,min(100vh,760px));height:max(320px,min(100svh,760px));overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:linear-gradient(var(--sky1),var(--sky2) 70%)}
+.field.playing{touch-action:none}
+/* phones and tablets: the game fills the whole screen (dynamic viewport follows Safari's toolbars) */
+@media (pointer:coarse){.field{height:100vh;height:100dvh;min-height:300px}}
 .bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cloud{position:absolute;pointer-events:none;animation:drift linear infinite}
 .cloud svg{display:block;width:100%}
@@ -41,22 +117,26 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
 @keyframes flt{50%{transform:translateY(-10px) rotate(6deg)}}
 .it{position:absolute;left:0;top:0;width:clamp(64px,9vw,84px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(36px,5.2vw,48px);line-height:1;background:radial-gradient(circle at 35% 30%,#fff 0 40%,rgba(255,255,255,.75) 75%);border:3px solid rgba(255,255,255,.95);box-shadow:0 6px 14px rgba(0,40,80,.22);will-change:transform;cursor:pointer;z-index:2}
 #bird{position:absolute;left:0;top:0;width:clamp(130px,19vw,180px);will-change:transform;pointer-events:none;z-index:3}
+@media (max-height:520px){#bird{width:clamp(80px,min(19vw,30vh),150px)}}
 #bird svg{width:100%;height:auto;display:block;overflow:visible}
-#bird .face{transition:transform .15s;transform-origin:center}
+#bird .face{transition:transform .15s;transform-box:view-box;transform-origin:105px 85px}
 #bird.left .face{transform:scaleX(-1)}
-.flap{transform-origin:70px 95px;animation:flap .35s ease-in-out infinite}
+.flap{transform-box:view-box;transform-origin:70px 95px;animation:flap .35s ease-in-out infinite}
 @keyframes flap{50%{transform:rotate(-22deg)}}
 .shake{animation:shake .45s}
 @keyframes shake{20%{translate:-10px 0}60%{translate:10px 0}}
-.bub{position:absolute;left:0;top:0;z-index:4;background:#fff;color:var(--ink);border-radius:20px;padding:6px 14px;font-weight:700;font-size:19px;white-space:nowrap;box-shadow:var(--shadow);pointer-events:none;opacity:0;transition:opacity .2s}
+.bub{position:absolute;left:0;top:0;z-index:4;background:#fff;color:var(--ink);border-radius:20px;padding:6px 14px;font-weight:700;font-size:19px;line-height:1.25;width:max-content;max-width:min(92%,440px);text-align:center;box-shadow:var(--shadow);pointer-events:none;opacity:0;transition:opacity .2s}
 .bub::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-8px;border:8px solid transparent;border-top:12px solid #fff}
 .bub.on{opacity:1}
 .fx{position:absolute;z-index:4;font-weight:700;font-size:30px;pointer-events:none;animation:up .9s forwards;-webkit-text-stroke:2px #fff;paint-order:stroke}
 @keyframes up{to{transform:translateY(-70px) scale(1.3);opacity:0}}
-.fly{position:absolute;z-index:4;font-size:44px;pointer-events:none;transition:transform .6s cubic-bezier(.5,-.4,.6,1),opacity .6s}
-.bin{position:absolute;left:14px;bottom:14px;width:clamp(70px,9vw,92px);z-index:2;pointer-events:none}
+.fly{position:absolute;z-index:4;font-size:44px;line-height:0;pointer-events:none;transition:transform .6s cubic-bezier(.5,-.4,.6,1),opacity .6s}
+@media (max-width:420px),(max-height:520px){.bub{font-size:16px;padding:5px 12px}}
+.bin{position:absolute;left:calc(14px + var(--sal));bottom:calc(14px + var(--sab));width:clamp(70px,9vw,92px);z-index:2;pointer-events:none}
 .bin.pop{animation:pop .4s}
 @keyframes pop{40%{transform:scale(1.25)}}
+@media (max-height:520px){.bin{width:clamp(52px,14vh,80px)}}
+#probe{position:absolute;visibility:hidden;pointer-events:none;padding:var(--sat) var(--sar) var(--sab) var(--sal)}
 .drop{position:absolute;top:-20px;width:4px;height:20px;background:#6fb3ff;border-radius:3px;z-index:4;animation:fall .6s linear infinite}
 @keyframes fall{to{transform:translateY(110vh)}}
 </style>
@@ -82,10 +162,14 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
   <div class="cloud" style="top:30%;width:110px;animation-duration:90s;animation-delay:-60s"><svg viewBox="0 0 150 70"><path d="M20 60 a22 22 0 0 1 8-42 a30 30 0 0 1 56-6 a24 24 0 0 1 44 20 a18 18 0 0 1 2 28z" fill="#fff" opacity=".85"/></svg></div>
 
 <style>
-.hud{position:absolute;left:0;right:0;top:92px;z-index:6;padding:0 max(2.5vw,10px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;pointer-events:none}
+.hud{position:absolute;left:0;right:0;top:calc(92px + var(--sat));z-index:6;padding:0 calc(max(2.5vw,10px) + var(--sar)) 0 calc(max(2.5vw,10px) + var(--sal));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;pointer-events:none}
+.hud .nestc{order:1}.hud .timer{order:2}.hud #tilt{order:3}.hud .right{order:4}
+.hud.notilt #tilt{display:none}
+.hud.notilt{grid-template-columns:auto minmax(0,1fr) auto}
+#tilt[aria-pressed=true]{background:#e6f9dc;box-shadow:0 6px 0 #1f8a33}
 .hud>*{pointer-events:auto}
 .chip{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:6px 12px;display:flex;align-items:center;gap:8px;font-weight:700}
-.nestc svg{width:46px;height:50px;flex:none}
+.nestc>svg{width:46px;height:50px;flex:none}
 .slots{display:grid;grid-template-columns:repeat(6,22px);gap:2px 3px;font-size:19px;line-height:22px}
 .slots span{opacity:.22;filter:grayscale(1);transition:.3s;text-align:center}
 .slots span.on{opacity:1;filter:none;animation:pop .4s}
@@ -99,9 +183,33 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
 .binc b{font-size:24px;color:var(--org)}
 .ib{width:50px;height:50px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--shadow);font-size:22px;display:grid;place-items:center}
 .ib:active{translate:0 4px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
-@media(max-width:640px){.hud{top:78px;grid-template-columns:auto auto;justify-content:space-between}.timer{grid-column:1/-1;order:3;height:42px}.slots{grid-template-columns:repeat(6,18px);font-size:16px;line-height:19px}}
+@media(max-width:640px){
+  .hud,.hud.notilt{top:calc(78px + var(--sat));grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .hud .nestc{justify-self:start}
+  .hud .right{order:2}.hud .timer{order:3;height:42px}.hud #tilt{order:4;width:42px;height:42px;font-size:20px}
+  .hud.notilt .timer{grid-column:1/-1}
+  .slots{grid-template-columns:repeat(6,18px);font-size:16px;line-height:19px}
+}
+@media(max-width:400px){
+  .hud,.hud.notilt{gap:8px}
+  .nestc>svg{display:none}
+  .slots{grid-template-columns:repeat(6,16px);font-size:14px;line-height:17px}
+  .chip{padding:5px 10px}
+  .right{gap:6px}
+  .ib{width:44px;height:44px;font-size:20px}
+  .binc{font-size:17px}.binc b{font-size:20px}
+}
+/* short screens (phones held sideways): HUD sits at the very top in one row */
+@media(max-height:520px){
+  .hud,.hud.notilt{top:calc(8px + var(--sat))}
+  .timer{height:42px}.timer .rc{font-size:26px}.timer .end{font-size:22px}
+  .ib{width:44px;height:44px;font-size:20px}
+  .nestc>svg{width:36px;height:40px}
+  .slots{grid-template-columns:repeat(6,17px);font-size:15px;line-height:18px}
+  .chip{padding:4px 10px}
+}
 </style>
-  <div class="hud" id="hud">
+  <div class="hud notilt" id="hud">
     <div class="chip nestc" aria-label="Nest progress">
       <svg viewBox="330 30 230 320" aria-hidden="true">
         <path d="M420 40 C330 120 340 280 440 340 C470 250 470 130 420 40Z" fill="#5cc24a" stroke="#2a8a33" stroke-width="10"/>
@@ -110,13 +218,15 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
       </svg>
       <div class="slots" id="slots"></div>
     </div>
-    <div class="timer" aria-label="Rain cloud timer"><div class="fill" id="rfill"></div><span class="end">☀️</span><span class="rc" id="rc">🌧️</span><span class="lbl" id="rlbl"></span></div>
+    <div class="timer" aria-label="Rain cloud timer"><div class="fill" id="rfill"></div><span class="end"><svg class="ic"><use href="#i-sun"/></svg></span><span class="rc" id="rc"><svg class="ic"><use href="#i-rain"/></svg></span><span class="lbl" id="rlbl"></span></div>
     <div class="right">
-      <div class="chip binc" aria-label="Rubbish in the bin">🗑️ <b id="bins">0</b></div>
-      <button class="ib" id="snd" aria-label="Sound on or off">🔊</button>
-      <button class="ib" id="pause" aria-label="Pause">⏸️</button>
+      <div class="chip binc" aria-label="Rubbish in the bin"><svg class="ic"><use href="#i-bin"/></svg> <b id="bins">0</b></div>
+      <button class="ib" id="snd" aria-label="Sound on or off"><svg class="ic"><use href="#i-sound"/></svg></button>
+      <button class="ib" id="pause" aria-label="Pause"><svg class="ic"><use href="#i-pause"/></svg></button>
     </div>
+    <button class="ib" id="tilt" aria-label="Tilt to fly" aria-pressed="false" title="Tilt your phone to fly"><svg class="ic"><use href="#i-phone"/></svg></button>
   </div>
+  <div id="probe" aria-hidden="true"></div>
 
   <svg class="bin" id="binImg" viewBox="0 0 100 110" aria-hidden="true">
     <rect x="18" y="30" width="64" height="74" rx="10" fill="#2fa0d8"/><rect x="10" y="18" width="80" height="16" rx="8" fill="#1f84b8"/><rect x="38" y="8" width="24" height="12" rx="5" fill="#1f84b8"/>
@@ -139,8 +249,11 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
   <div class="bub" id="bub"></div>
 
 <style>
-.ov{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(30,80,120,.28);backdrop-filter:blur(2px)}
-.box{position:relative;background:#fff;border-radius:34px;padding:22px clamp(16px,4vw,32px) 26px;max-width:600px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.18);max-height:100%;overflow:auto;border:6px solid #ffe27a}
+.ov{position:absolute;top:0;right:0;bottom:0;left:0;z-index:8;display:grid;place-items:center;padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));background:rgba(30,80,120,.28);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.box{position:relative;background:#fff;border-radius:34px;padding:22px clamp(16px,4vw,32px) 26px;max-width:600px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.18);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border:6px solid #ffe27a}
+.tiltopt{display:none;margin:-6px auto 14px;border:4px solid #e3e9de;background:#fff;border-radius:20px;min-height:50px;padding:4px 16px;font-weight:700;font-size:17px}
+.tiltopt.show{display:inline-flex}
+.tiltopt[aria-pressed=true]{border-color:var(--grn);background:#e6f9dc}
 .title{font-size:clamp(38px,7vw,58px);line-height:1;font-weight:700;color:var(--org);-webkit-text-stroke:2px #fff;text-shadow:0 5px 0 #ffd23f;text-wrap:balance}
 .sub{font-size:20px;font-weight:600;margin:10px 0 4px}
 .bob{animation:bob 1.6s ease-in-out infinite}
@@ -159,7 +272,25 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
 .got{font-size:32px;line-height:1.35;margin:6px 0 12px}
 .conf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;z-index:9;pointer-events:none;animation:cf linear forwards}
 @keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
-@media(max-width:540px){.how{grid-template-columns:1fr}.how div{display:flex;align-items:center;gap:12px;text-align:start;padding:8px 14px}.how b{font-size:32px}}
+@media(max-width:540px){.how{grid-template-columns:1fr}.how div{display:flex;align-items:center;gap:12px;text-align:start;padding:8px 14px}.how b{font-size:32px}.box{border-radius:28px}.sub{font-size:18px}.go{min-height:64px;font-size:26px}}
+@media(max-width:360px){.lvl button{padding:4px 10px;font-size:16px}.stars3{font-size:42px}.got{font-size:26px}}
+/* phones held sideways: compact card so Play is reachable without scrolling */
+@media(max-height:520px){
+  .box{padding:12px 18px 16px;border-width:4px;border-radius:24px;max-width:680px}
+  .box>svg.bob{width:56px;height:auto;float:left;margin:-4px 0 0 4px}
+  .box>div.how+.lvl,.box>.lvl{display:inline-flex;margin:2px 6px 8px}
+  .box>.tiltopt{margin:2px 6px 8px;vertical-align:top}
+  .box>.tiltopt+br{display:none}
+  .title{font-size:clamp(28px,5vw,40px)}
+  .sub{font-size:16px;margin:6px 0 2px}
+  .how,.how[style]{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+  .how div{display:block;text-align:center;padding:6px 4px;font-size:14px}
+  .how b{font-size:24px}
+  .lvl{margin:2px 0 10px;gap:8px}.lvl button{min-height:44px;font-size:16px}
+  .tiltopt{min-height:44px;margin:-4px auto 10px;font-size:15px}
+  .go{min-height:54px;font-size:24px;box-shadow:0 6px 0 #1f8a33}
+  .stars3{font-size:38px;margin:2px 0}.got{font-size:24px;margin:2px 0 8px}
+}
 </style>
   <div class="ov" id="ov">
     <div class="box" id="box">
@@ -167,20 +298,21 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
       <h1 class="title">Bataya's Nest</h1>
       <p class="sub">The rain is coming! Help Bataya the tailorbird build her nest.</p>
       <div class="how">
-        <div><b>👆</b>Move your finger to fly</div>
-        <div><b>🍃🪶</b>Catch things from nature</div>
-        <div><b>🛍️👉🗑️</b>Tap rubbish into the bin</div>
+        <div><b><svg class="ic"><use href="#i-hand"/></svg></b><span id="howMove">Move your finger to fly</span></div>
+        <div><b><svg class="ic"><use href="#i-leaf"/></svg><svg class="ic"><use href="#i-feather"/></svg></b>Catch things from nature</div>
+        <div><b><svg class="ic"><use href="#i-bag"/></svg><svg class="ic"><use href="#i-arrow"/></svg><svg class="ic"><use href="#i-bin"/></svg></b>Tap rubbish into the bin</div>
       </div>
       <div class="lvl" role="group" aria-label="Choose speed">
-        <button data-l="0" aria-pressed="true">🐣 Easy</button><button data-l="1" aria-pressed="false">🐦 Medium</button><button data-l="2" aria-pressed="false">🦅 Fast</button>
+        <button data-l="0" aria-pressed="true"><svg class="ic"><use href="#i-chick"/></svg> Easy</button><button data-l="1" aria-pressed="false"><svg class="ic"><use href="#i-bird"/></svg> Medium</button><button data-l="2" aria-pressed="false"><svg class="ic"><use href="#i-fast"/></svg> Fast</button>
       </div>
-      <button class="go" id="go">▶ Play!</button>
+      <button class="tiltopt" id="tiltOpt" aria-pressed="false"><svg class="ic"><use href="#i-phone"/></svg> <span id="tiltTxt">Tilt to fly: Off</span></button><br>
+      <button class="go" id="go"><svg class="ic"><use href="#i-play"/></svg> Play!</button>
     </div>
   </div>
 </main>
 
 <style>
-.notes{background:light-dark(#2f8a3a,#14301b);color:#f5fbef;padding:22px max(4vw,14px) 40px}
+.notes{background:var(--notes);color:#f5fbef;padding:22px calc(max(4vw,14px) + var(--sar)) calc(40px + var(--sab)) calc(max(4vw,14px) + var(--sal))}
 .notes details{max-width:760px;margin:0 auto}
 .notes summary{font-size:20px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .notes h2{font-size:20px;margin:14px 0 4px}
@@ -200,11 +332,11 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
     <h2>How to run it</h2>
     <ul>
       <li>Before: show a real leaf, a feather and a plastic bag. Ask "Which came from nature?"</li>
-      <li>Play: children play in pairs on a tablet or take turns on the class screen. Start on Easy and move up when they are ready. Use ⏸️ to stop and talk about an item.</li>
+      <li>Play: children play in pairs on a tablet or take turns on the class screen. Start on Easy and move up when they are ready. Use <svg class="ic"><use href="#i-pause"/></svg> to stop and talk about an item.</li>
       <li>After: look at the end screen together. Each child names one thing Bataya caught and one thing that went in the bin. Then do a real litter pick in the school garden.</li>
     </ul>
     <h2>Stars</h2>
-    <ul><li>⭐ Nest finished before the rain.</li><li>⭐ Put 5 or more pieces of rubbish in the bin.</li><li>⭐ Bataya never caught rubbish.</li></ul>
+    <ul class="starlist"><li><svg class="ic"><use href="#i-star"/></svg> Nest finished before the rain.</li><li><svg class="ic"><use href="#i-star"/></svg> Put 5 or more pieces of rubbish in the bin.</li><li><svg class="ic"><use href="#i-star"/></svg> Bataya never caught rubbish.</li></ul>
     <h2>Did you know?</h2>
     <p>The tailorbird pokes holes in big leaves with its beak and "sews" them together with plant fibres or spider silk to make a cup, then lines it with soft grass and plant fluff.</p>
   </details>
@@ -212,19 +344,39 @@ button:focus-visible{outline:5px solid var(--org);outline-offset:3px}
 
 <script>
 {
-const GOOD=[["🍃","Leaf"],["🌿","Plant fibre"],["🪶","Feather"],["🕸️","Spider silk"],["🌾","Dry grass"],["☁️","Cotton fluff"],["🌸","Petal"],["🍂","Dry leaf"]];
-const BAD=[["🛍️","Plastic bag","Plastic bags can trap baby birds!"],["🥤","Plastic cup","Plastic is not for my babies!"],["🥫","Tin can","A tin can is hard and sharp!"],["🎈","Balloon","Birds can choke on balloons!"],["🧃","Juice box","That is rubbish!"],["🍬","Sweet wrapper","Wrappers go in the bin!"],["🧸","Toy","A toy is made in a factory!"]];
+const I=(n,c)=>`<svg class="ic${c?" "+c:""}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const GOOD=[["leaf","Leaf"],["fibre","Plant fibre"],["feather","Feather"],["silk","Spider silk"],["grass","Dry grass"],["fluff","Cotton fluff"],["petal","Petal"],["dryleaf","Dry leaf"]];
+const BAD=[["bag","Plastic bag","Plastic bags can trap baby birds!"],["cup","Plastic cup","Plastic is not for my babies!"],["can","Tin can","A tin can is hard and sharp!"],["balloon","Balloon","Birds can choke on balloons!"],["juice","Juice box","That is rubbish!"],["wrapper","Sweet wrapper","Wrappers go in the bin!"],["toy","Toy","A toy is made in a factory!"]];
 const LV=[{t:100,fall:7,gap:1250},{t:80,fall:5.2,gap:1000},{t:65,fall:4,gap:800}];
-const GOAL=12,$=id=>document.getElementById(id),F=$("field"),B=$("bird"),BUB=$("bub");
-let W=0,H=0,bw=0,bh=0,bx=0,tx=0,items=[],last=0,spawnT=0,left=0,run=false,paused=false,lv=0,prog=0,bins=0,oops=0,got=[],ac=null,bubT=0,fxEls=[],sound=true,topY=150;
+const GOAL=12,$=id=>document.getElementById(id),F=$("field"),B=$("bird"),BUB=$("bub"),HUD=$("hud");
+let W=0,H=0,bw=0,bh=0,bx=0,tx=0,by=0,isz=64,items=[],last=0,spawnT=0,left=0,run=false,paused=false,lv=0,prog=0,bins=0,oops=0,got=[],ac=null,bubT=0,fxEls=[],sound=true,topY=150;
+let safe={t:0,r:0,b:0,l:0},hurry=null;
+/* tilt (gyro) state */
+let tiltOn=false,tiltRaw=null,tiltN=null,tiltSeen=false,touchHold=0,speechWarm=false;
+const coarse=matchMedia("(pointer:coarse)").matches;
+const hasTilt=typeof window.DeviceOrientationEvent!=="undefined"&&(coarse||"ontouchstart" in window);
+const needsPerm=hasTilt&&typeof DeviceOrientationEvent.requestPermission==="function"; // iOS 13+
+let tiltPref=false;try{tiltPref=localStorage.getItem("bataya-tilt")==="1"}catch(e){}
 
-$("slots").innerHTML=Array.from({length:GOAL},()=>"<span>🍃</span>").join("");
-function size(){const r=F.getBoundingClientRect();W=r.width;H=r.height;bw=B.offsetWidth;bh=bw*170/210;const h=$("hud").getBoundingClientRect();topY=h.bottom-r.top}
+$("slots").innerHTML=Array.from({length:GOAL},()=>"<span>"+I("leaf")+"</span>").join("");
+const minX=()=>bw/2+safe.l+4, maxX=()=>W-bw/2-safe.r-4, clampX=x=>Math.max(minX(),Math.min(maxX(),x));
+function readSafe(){const s=getComputedStyle($("probe"));safe={t:parseFloat(s.paddingTop)||0,r:parseFloat(s.paddingRight)||0,b:parseFloat(s.paddingBottom)||0,l:parseFloat(s.paddingLeft)||0}}
+function placeBird(){B.style.transform=`translate(${bx-bw/2}px,${by}px)`}
+function size(){
+  readSafe();
+  const r=F.getBoundingClientRect();W=r.width;H=r.height;bw=B.offsetWidth;bh=bw*170/210;
+  const h=HUD.getBoundingClientRect();topY=h.bottom-r.top;
+  by=H-bh-Math.max(34,safe.b+18);
+  isz=Math.round(Math.min(84,Math.max(H<520?44:60,Math.min(W*.09,H*.13))));
+  if(W){bx=clampX(bx||W/2);tx=clampX(tx||W/2)}
+  if(!run)placeBird();
+}
 const ro=new ResizeObserver(size);ro.observe(F);
+addEventListener("orientationchange",()=>{tiltN=null;setTimeout(size,250)});
 
 function tone(kind){
   if(!sound)return;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();
     const seq={good:[784,1047],bin:[523,659,784],bad:[330,247],win:[523,659,784,1047,1319]}[kind];
     seq.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=kind==="bad"?"sine":"triangle";o.frequency.value=f;
       const t=ac.currentTime+k*.1;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.24);
@@ -232,42 +384,95 @@ function tone(kind){
   }catch(e){}
 }
 function speak(t){if(!sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1.35;speechSynthesis.speak(u)}catch(e){}}
-function say(t,ms=1400){BUB.textContent=t;BUB.classList.add("on");bubT=performance.now()+ms}
+/* iOS only lets speech/audio start inside a tap: unlock both on the Play tap */
+function unlockAudio(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  if(!speechWarm&&sound){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u);speechWarm=true}catch(e){}}
+}
+function say(t,ms=1400){BUB.innerHTML=t;BUB.classList.add("on");bubT=performance.now()+ms}
 function fx(x,y,t,c){const e=document.createElement("div");e.className="fx";e.textContent=t;e.style.color=c;e.style.left=x+"px";e.style.top=y+"px";F.appendChild(e);setTimeout(()=>e.remove(),900)}
 function nest(){const s=$("slots").children;for(let k=0;k<GOAL;k++)s[k].classList.toggle("on",k<prog)}
 function pop(el){el.classList.remove("pop");void el.getBoundingClientRect();el.classList.add("pop")}
 
 function spawn(){
   const bad=Math.random()<.4,d=bad?BAD[Math.floor(Math.random()*BAD.length)]:GOOD[Math.floor(Math.random()*GOOD.length)];
-  const e=document.createElement("div");e.className="it";e.textContent=d[0];e.setAttribute("aria-label",d[1]);
-  const sz=Math.min(84,Math.max(64,W*.09));
-  const it={e,bad,d,sz,x:sz/2+10+Math.random()*(W-sz-20),y:topY-sz,ph:Math.random()*6,v:H/(LV[lv].fall*1000)*(.85+Math.random()*.3)};
-  if(bad)e.addEventListener("pointerdown",ev=>{ev.stopPropagation();if(run&&!paused)binIt(it)});
+  const e=document.createElement("div");e.className="it";e.innerHTML=I(d[0]);e.setAttribute("aria-label",d[1]);
+  const sz=isz;e.style.width=e.style.height=sz+"px";e.style.fontSize=Math.round(sz*.57)+"px";
+  const x0=safe.l+sz/2+10,span=Math.max(0,W-safe.l-safe.r-sz-20);
+  const it={e,bad,d,sz,x:x0+Math.random()*span,y:topY-sz,ph:Math.random()*6,v:H/(LV[lv].fall*1000)*(.85+Math.random()*.3)};
+  if(bad)e.addEventListener("pointerdown",ev=>{ev.stopPropagation();ev.preventDefault();if(run&&!paused)binIt(it)});
   F.appendChild(e);items.push(it);
 }
 function binIt(it){
   if(it.gone)return;it.gone=true;bins++;$("bins").textContent=bins;tone("bin");fx(it.cx-20,it.y,"+1","#ff7a2f");
-  const f=document.createElement("div");f.className="fly";f.textContent=it.d[0];f.style.left=(it.cx-22)+"px";f.style.top=it.y+"px";F.appendChild(f);
+  const f=document.createElement("div");f.className="fly";f.innerHTML=I(it.d[0]);f.style.left=(it.cx-22)+"px";f.style.top=it.y+"px";F.appendChild(f);
   it.e.remove();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${40-it.cx}px,${H-90-it.y}px) scale(.3)`;f.style.opacity="0"}));
+  const fr=F.getBoundingClientRect(),br=$("binImg").getBoundingClientRect();
+  const bxC=br.left-fr.left+br.width/2,byC=br.top-fr.top+br.height*.3;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${bxC-it.cx}px,${byC-22-it.y}px) scale(.3)`;f.style.opacity="0"}));
   setTimeout(()=>{f.remove();pop($("binImg"))},620);
-  if(bins%3===1)say("Thank you for cleaning! 💚");
+  if(bins%3===1)say("Thank you for cleaning! "+I("heart"));
 }
-function move(ev){if(!run||paused)return;const r=F.getBoundingClientRect();tx=Math.max(bw/2,Math.min(W-bw/2,ev.clientX-r.left))}
+function move(ev){if(!run||paused)return;const r=F.getBoundingClientRect();tx=clampX(ev.clientX-r.left);if(ev.pointerType!=="mouse")touchHold=performance.now()+700}
 F.addEventListener("pointerdown",move);F.addEventListener("pointermove",move);
-addEventListener("keydown",e=>{if(!run||paused)return;if(e.key==="ArrowLeft")tx=Math.max(bw/2,bx-70);if(e.key==="ArrowRight")tx=Math.min(W-bw/2,bx+70)});
+/* older iOS Safari ignores touch-action in places: stop page scroll / pinch / bounce while playing */
+F.addEventListener("touchmove",e=>{if(run&&!e.target.closest(".ov"))e.preventDefault()},{passive:false});
+document.addEventListener("gesturestart",e=>{if(run)e.preventDefault()});
+F.addEventListener("contextmenu",e=>{if(run)e.preventDefault()});
+addEventListener("keydown",e=>{if(!run||paused)return;if(e.key==="ArrowLeft")tx=clampX(bx-70);if(e.key==="ArrowRight")tx=clampX(bx+70)});
+
+/* ---------- Tilt to fly (gyroscope / device orientation) ---------- */
+function screenAngle(){
+  const o=screen.orientation;let a=o&&typeof o.angle==="number"?o.angle:(typeof window.orientation==="number"?window.orientation:0);
+  return ((a%360)+360)%360;
+}
+function onOrient(e){
+  if(e.gamma==null||e.beta==null)return;tiltSeen=true;
+  const a=screenAngle();
+  tiltRaw=a===90?e.beta:a===270?-e.beta:a===180?-e.gamma:e.gamma; // left/right tilt in screen space
+}
+function setTiltUI(){
+  [$("tilt"),$("tiltOpt")].forEach(b=>{if(b)b.setAttribute("aria-pressed",tiltOn)});
+  const o=$("tiltTxt");if(o)o.textContent="Tilt to fly: "+(tiltOn?"On":"Off");
+}
+function enableTilt(){
+  const go=()=>{addEventListener("deviceorientation",onOrient);tiltOn=true;tiltN=null;tiltSeen=false;setTiltUI();
+    try{localStorage.setItem("bataya-tilt","1")}catch(e){}
+    setTimeout(()=>{if(tiltOn&&!tiltSeen){disableTilt();if(run)say("No tilt sensor here "+I("sad")+" Use your finger!",2200)}},1500)};
+  if(needsPerm){
+    // must run straight from a tap on iPhone/iPad
+    DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")go();else{disableTilt();say("Tilt is off. Use your finger! "+I("hand"),2200)}}).catch(()=>{disableTilt()});
+  }else go();
+}
+function disableTilt(){removeEventListener("deviceorientation",onOrient);tiltOn=false;tiltRaw=null;setTiltUI();try{localStorage.setItem("bataya-tilt","0")}catch(e){}}
+function toggleTilt(){if(tiltOn)disableTilt();else enableTilt()}
+if(hasTilt){
+  HUD.classList.remove("notilt");$("tiltOpt").classList.add("show");
+  $("howMove").innerHTML="Move your finger or tilt "+I("phone")+" to fly";
+  $("tilt").addEventListener("click",()=>{toggleTilt();if(tiltOn)say("Tilt your phone to fly! "+I("phone"),1600)});
+  $("tiltOpt").addEventListener("click",()=>{tiltPref=!tiltOn;toggleTilt()});
+  if(tiltPref){$("tiltTxt").textContent="Tilt to fly: On";$("tiltOpt").setAttribute("aria-pressed","true")}
+}
+function tiltStep(dt){
+  if(!tiltOn||tiltRaw==null||performance.now()<touchHold)return;
+  if(tiltN==null)tiltN=tiltRaw; // calibrate: the way the phone is held now counts as "level"
+  let d=tiltRaw-tiltN;if(d>180)d-=360;if(d<-180)d+=360;
+  const dead=3,full=20,s=Math.sign(d)*Math.min(1,Math.max(0,(Math.abs(d)-dead)/(full-dead)));
+  tx=clampX(tx+s*W*1.1*dt/1000);
+}
 
 function loop(t){
   if(!run)return;
   const dt=Math.min(50,t-last);last=t;
   if(paused){requestAnimationFrame(loop);return}
   left-=dt/1000;
-  const by=H-bh-34;
+  tiltStep(dt);
   const prev=bx;bx+=(tx-bx)*Math.min(1,dt/80);
   if(Math.abs(bx-prev)>.6)B.classList.toggle("left",bx<prev);
-  B.style.transform=`translate(${bx-bw/2}px,${by}px)`;
+  placeBird();
   if(performance.now()>bubT)BUB.classList.remove("on");
-  BUB.style.transform=`translate(${Math.max(4,Math.min(W-BUB.offsetWidth-4,bx-BUB.offsetWidth/2))}px,${by-50}px)`;
+  BUB.style.transform=`translate(${Math.max(4+safe.l,Math.min(W-BUB.offsetWidth-4-safe.r,bx-BUB.offsetWidth/2))}px,${Math.max(topY,by-BUB.offsetHeight-14)}px)`;
   spawnT-=dt;if(spawnT<=0){spawn();spawnT=LV[lv].gap*(.75+Math.random()*.5)}
   for(const it of items){
     if(it.gone)continue;
@@ -276,14 +481,14 @@ function loop(t){
     const iy=it.y+it.sz/2;
     if(iy>by+bh*.1&&iy<by+bh*.75&&Math.abs(it.cx-bx)<bw*.5){
       it.gone=true;it.e.remove();
-      if(it.bad){oops++;prog=Math.max(0,prog-1);nest();tone("bad");say("Yuck! "+it.d[2],1900);fx(bx-10,by,"−1","#ef4b4b");B.classList.remove("shake");void B.offsetWidth;B.classList.add("shake")}
-      else{prog++;got.push(it.d[0]);nest();tone("good");fx(bx-10,by-10,"+1","#34b24a");say(it.d[0]+" "+it.d[1]+"!",900);if(got.length%3===1)speak(it.d[1])}
+      if(it.bad){oops++;prog=Math.max(0,prog-1);nest();tone("bad");say("Yuck! "+it.d[2],1900);fx(bx-10,by,"−1","#ef4b4b");B.classList.remove("shake");void B.offsetWidth;B.classList.add("shake");try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+      else{prog++;got.push(it.d[0]);nest();tone("good");fx(bx-10,by-10,"+1","#34b24a");say(I(it.d[0])+" "+it.d[1]+"!",900);if(got.length%3===1)speak(it.d[1])}
       if(prog>=GOAL)return end(true);
     }else if(it.y>H){it.gone=true;it.e.remove()}
   }
   items=items.filter(i=>!i.gone);
   const p=Math.min(1,1-left/LV[lv].t);$("rfill").style.width=`calc(${p*100}% - ${p*12}px)`;$("rc").style.left=(6+p*82)+"%";
-  $("rlbl").textContent=left<=12?"Hurry! 🌧️":"";
+  {const hv=left<=12;if(hv!==hurry){hurry=hv;$("rlbl").innerHTML=hv?"Hurry! "+I("rain"):""}}
   if(left<=0)return end(false);
   requestAnimationFrame(loop);
 }
@@ -295,7 +500,7 @@ function burst(kind){
     d.style.left=Math.random()*100+"%";F.appendChild(d);fxEls.push(d)}
 }
 function end(win){
-  run=false;items.forEach(i=>i.e.remove());items=[];BUB.classList.remove("on");
+  run=false;F.classList.remove("playing");items.forEach(i=>i.e.remove());items=[];BUB.classList.remove("on");
   const stars=win?1+(bins>=5)+(oops===0):0;
   if(win){tone("win");speak("Hooray! The eggs hatched!");burst("conf")}else{burst("rain");speak("Oh no, the rain came!")}
   $("box").innerHTML=win?`
@@ -303,30 +508,42 @@ function end(win){
       <circle cx="420" cy="212" r="26" fill="#ffd23f"/><path d="M398 210 l-18 6 l18 6z" fill="#ff7a2f"/><circle cx="414" cy="204" r="5" fill="#222"/><circle cx="428" cy="218" r="5" fill="#ff8fa0"/>
       <circle cx="472" cy="212" r="26" fill="#ffd23f"/><path d="M494 210 l18 6 l-18 6z" fill="#ff7a2f"/><circle cx="478" cy="204" r="5" fill="#222"/><circle cx="464" cy="218" r="5" fill="#ff8fa0"/></svg>
     <h1 class="title">The eggs hatched!</h1>
-    <div class="stars3" aria-label="${stars} stars">${[0,1,2].map(k=>`<span class="${k<stars?"":"off"}">⭐</span>`).join("")}</div>
-    <p class="sub">Bataya used:</p><div class="got">${got.join(" ")}</div>
-    <p class="sub" style="margin-bottom:16px">You put <b style="color:#ff7a2f">${bins}</b> pieces of rubbish in the bin 🗑️</p>
-    <button class="go" id="go">▶ Play again</button>`:`
-    <div style="font-size:70px;line-height:1">🌧️</div>
+    <div class="stars3" aria-label="${stars} stars">${[0,1,2].map(k=>`<span class="${k<stars?"":"off"}">${I("star")}</span>`).join("")}</div>
+    <p class="sub">Bataya used:</p><div class="got">${got.map(n=>I(n)).join(" ")}</div>
+    <p class="sub" style="margin-bottom:16px">You put <b style="color:#ff7a2f">${bins}</b> pieces of rubbish in the bin ${I("bin")}</p>
+    <button class="go" id="go">${I("play")} Play again</button>`:`
+    <div style="font-size:80px;line-height:1">${I("rain")}</div>
     <h1 class="title" style="color:#2f7fd0;text-shadow:0 5px 0 #bfe3ff">The rain came!</h1>
     <p class="sub">Bataya's nest has <b>${prog}</b> of ${GOAL} pieces. Let's be a little quicker!</p>
-    <div class="how" style="grid-template-columns:1fr 1fr"><div><b>🍃</b>Catch nature things</div><div><b>🗑️</b>Tap rubbish away</div></div>
-    <button class="go" id="go">▶ Try again</button>`;
-  $("ov").style.display="grid";$("go").addEventListener("click",start);
+    <div class="how" style="grid-template-columns:1fr 1fr"><div><b>${I("leaf")}</b>Catch nature things</div><div><b>${I("bin")}</b>Tap rubbish away</div></div>
+    <button class="go" id="go">${I("play")} Try again</button>`;
+  $("ov").style.display="grid";$("box").scrollTop=0;$("go").addEventListener("click",start);
 }
 function start(){
+  // first: things iOS only allows during a tap
+  unlockAudio();
+  if(hasTilt&&tiltPref&&!tiltOn)enableTilt();
+  if(window.scrollY>0)window.scrollTo(0,0);
   size();fxEls.forEach(d=>d.remove());fxEls=[];
-  prog=0;bins=0;oops=0;got=[];$("bins").textContent=0;nest();paused=false;$("pause").textContent="⏸️";
-  left=LV[lv].t;bx=tx=W/2;spawnT=500;$("ov").style.display="none";
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  say("Help me catch nest things! 🍃",2200);
+  prog=0;bins=0;oops=0;got=[];$("bins").textContent=0;nest();paused=false;hurry=null;$("rlbl").innerHTML="";$("pause").innerHTML=I("pause");$("pause").setAttribute("aria-label","Pause");
+  left=LV[lv].t;bx=tx=W/2;spawnT=500;tiltN=null;touchHold=0;$("ov").style.display="none";
+  F.classList.add("playing");
+  say((tiltOn||tiltPref&&hasTilt?"Tilt or touch to catch nest things! ":"Help me catch nest things! ")+I("leaf"),2200);
   run=true;last=performance.now();requestAnimationFrame(loop);
 }
-$("pause").addEventListener("click",()=>{if(!run)return;paused=!paused;$("pause").textContent=paused?"▶️":"⏸️";$("pause").setAttribute("aria-label",paused?"Play":"Pause");if(paused)say("Resting… tap ▶️ to play",99999);else BUB.classList.remove("on")});
-$("snd").addEventListener("click",()=>{sound=!sound;$("snd").textContent=sound?"🔊":"🔇";if(!sound)try{speechSynthesis.cancel()}catch(e){}});
+function setPause(p){
+  if(!run||paused===p)return;paused=p;$("pause").innerHTML=I(paused?"play":"pause");$("pause").setAttribute("aria-label",paused?"Play":"Pause");
+  if(paused){say("Resting… tap "+I("play")+" to play",99999);try{speechSynthesis.cancel()}catch(e){}}
+  else{BUB.classList.remove("on");tiltN=null;try{ac&&ac.resume()}catch(e){}}
+}
+$("pause").addEventListener("click",()=>setPause(!paused));
+/* switching apps / locking the phone pauses the game */
+document.addEventListener("visibilitychange",()=>{if(document.hidden)setPause(true)});
+addEventListener("pagehide",()=>setPause(true));
+$("snd").addEventListener("click",()=>{sound=!sound;$("snd").innerHTML=I(sound?"sound":"mute");if(!sound)try{speechSynthesis.cancel()}catch(e){}else unlockAudio()});
 document.querySelectorAll(".lvl button").forEach(b=>b.addEventListener("click",()=>{lv=+b.dataset.l;document.querySelectorAll(".lvl button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
 $("go").addEventListener("click",start);
-size();bx=W/2;B.style.transform=`translate(${bx-bw/2}px,${H-bh-34}px)`;
+size();bx=tx=clampX(W/2);placeBird();
 }
 </script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}</script>
